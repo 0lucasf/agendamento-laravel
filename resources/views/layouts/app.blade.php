@@ -28,6 +28,9 @@
     @if (session('sucesso'))
         <div class="sucesso">{{ session('sucesso') }}</div>
     @endif
+    @if (session('erro'))
+        <div class="erro-caixa">{{ session('erro') }}</div>
+    @endif
 
     @yield('conteudo')
 </main>

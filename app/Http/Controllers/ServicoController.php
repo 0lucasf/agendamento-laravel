@@ -49,7 +49,7 @@ class ServicoController extends Controller
     {
         // Aceita preço do jeito que a pessoa digita: 35, 35,00 ou 35.00.
         // Com vírgula, o ponto é milhar (1.234,56); sem vírgula, é decimal.
-        $preco = trim((string) $request->input('preco'));
+        $preco = is_string($request->input('preco')) ? trim($request->input('preco')) : '';
         if (str_contains($preco, ',')) {
             $preco = str_replace(['.', ','], ['', '.'], $preco);
         }
@@ -58,7 +58,8 @@ class ServicoController extends Controller
         return $request->validate([
             'nome' => ['required', 'string', 'max:120'],
             'duracao_minutos' => ['required', 'integer', 'min:5', 'max:480'],
-            'preco' => ['required', 'numeric', 'min:0', 'max:9999.99'],
+            // Dinheiro tem duas casas: 35,005 é erro de digitação, não arredonda calado.
+            'preco' => ['required', 'numeric', 'min:0', 'max:9999.99', 'regex:/^\d+(\.\d{1,2})?$/'],
         ], [
             'duracao_minutos.min' => 'A duração precisa ser de pelo menos 5 minutos.',
         ]);

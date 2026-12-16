@@ -12,7 +12,7 @@ Route::get('/', fn () => redirect()->route('agenda'));
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'mostrarLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'entrar']);
+    Route::post('/login', [AuthController::class, 'entrar'])->middleware('throttle:10,1');
 });
 
 Route::middleware('auth')->group(function () {

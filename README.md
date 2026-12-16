@@ -58,9 +58,9 @@ O horário de funcionamento fica em `config/barbearia.php` (abre, fecha, dias fe
 php artisan test
 ```
 
-São 16 testes de feature cobrindo as regras principais: conflito de horário, serviço longo bloqueando o horário seguinte, encostar no fim do outro, outro profissional no mesmo horário, passado, domingo, terminar depois do fechamento, cancelar liberando o horário, login e preço com vírgula/ponto.
+São 20 testes de feature cobrindo as regras principais: conflito de horário, serviço longo bloqueando o horário seguinte, encostar no fim do outro, outro profissional no mesmo horário, passado, domingo, terminar depois do fechamento, cancelar liberando o horário, reabrir sem bater com quem ocupou o horário, profissional/serviço desativado não recebendo agendamento, login e preço com vírgula/ponto (e com três casas sendo recusado).
 
-Além disso testei na mão, com o servidor rodando e requisições HTTP de verdade (login, marcar, tentar marcar por cima, cancelar, buscar cliente, CSRF), em 5 rodadas completas.
+Além disso testei na mão, com o servidor rodando e requisições HTTP de verdade (login, marcar, tentar marcar por cima, cancelar, reabrir, buscar cliente, CSRF, concorrência), em 10 rodadas de revisão com focos diferentes.
 
 ## Limitações
 
@@ -68,7 +68,7 @@ Além disso testei na mão, com o servidor rodando e requisições HTTP de verda
 - Um único tipo de usuário (quem tem login vê tudo)
 - Não manda lembrete por WhatsApp — o telefone do cliente fica cadastrado, mas o aviso ainda é manual
 - Horário de funcionamento é igual para todos os profissionais e não tem pausa de almoço nem folga individual
-- Testado com SQLite; MySQL está preparado nas migrations e no `.env.example`, mas não rodei nele
+- Testado com SQLite e também com MariaDB (migrations e seed rodaram nos dois); em MySQL 8 propriamente dito não rodei, mas as migrations não usam nada específico de um banco só
 
 ## O que aprendi
 

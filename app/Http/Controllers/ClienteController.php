@@ -9,12 +9,14 @@ class ClienteController extends Controller
 {
     public function index(Request $request)
     {
-        $busca = trim((string) $request->input('busca'));
+        $busca = is_string($request->input('busca')) ? trim($request->input('busca')) : '';
 
         $clientes = Cliente::query()
             ->when($busca !== '', function ($q) use ($busca) {
-                $q->where('nome', 'like', '%' . $busca . '%')
-                    ->orWhere('telefone', 'like', '%' . $busca . '%');
+                // % e _ da busca são texto, não curinga.
+                $termo = '%' . addcslashes($busca, '%_\\') . '%';
+                $q->where(fn ($q) => $q->where('nome', 'like', $termo)
+                    ->orWhere('telefone', 'like', $termo));
             })
             ->withCount('agendamentos')
             ->orderBy('nome')

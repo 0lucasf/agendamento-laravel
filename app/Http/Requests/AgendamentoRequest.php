@@ -6,6 +6,7 @@ use App\Models\Agendamento;
 use App\Models\Servico;
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class AgendamentoRequest extends FormRequest
@@ -21,8 +22,9 @@ class AgendamentoRequest extends FormRequest
             'cliente_id' => ['nullable', 'exists:clientes,id'],
             'cliente_nome' => ['required_without:cliente_id', 'nullable', 'string', 'max:120'],
             'cliente_telefone' => ['nullable', 'string', 'max:20'],
-            'profissional_id' => ['required', 'exists:profissionais,id'],
-            'servico_id' => ['required', 'exists:servicos,id'],
+            // Desativado não recebe agendamento novo, nem forçando o POST.
+            'profissional_id' => ['required', Rule::exists('profissionais', 'id')->where('ativo', true)],
+            'servico_id' => ['required', Rule::exists('servicos', 'id')->where('ativo', true)],
             'data' => ['required', 'date_format:Y-m-d'],
             'hora' => ['required', 'date_format:H:i'],
             'observacao' => ['nullable', 'string', 'max:255'],

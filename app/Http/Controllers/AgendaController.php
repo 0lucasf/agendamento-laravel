@@ -11,9 +11,20 @@ class AgendaController extends Controller
 {
     public function index(Request $request)
     {
-        $dia = $request->filled('data')
-            ? Carbon::createFromFormat('Y-m-d', $request->input('data'))->startOfDay()
-            : now()->startOfDay();
+        // Data digitada errada na URL não pode derrubar a agenda:
+        // se não for uma data de verdade, mostra hoje.
+        $dia = now()->startOfDay();
+        $dataPedida = $request->input('data');
+        if (is_string($dataPedida)) {
+            try {
+                $tentativa = Carbon::createFromFormat('Y-m-d', $dataPedida);
+                if ($tentativa->format('Y-m-d') === $dataPedida) {
+                    $dia = $tentativa->startOfDay();
+                }
+            } catch (\InvalidArgumentException) {
+                // fica hoje mesmo
+            }
+        }
 
         $agendamentos = Agendamento::with(['cliente', 'profissional', 'servico'])
             ->whereBetween('inicio', [$dia, $dia->copy()->endOfDay()])
@@ -31,7 +42,12 @@ class AgendaController extends Controller
         return view('agenda.index', [
             'dia' => $dia,
             'agendamentos' => $agendamentos,
-            'profissionais' => Profissional::ativos()->orderBy('nome')->get(),
+            // Ativos + quem tem atendimento no dia (desativar o profissional
+            // não pode esconder os agendamentos que ele já tinha).
+            'profissionais' => Profissional::query()
+                ->where(fn ($q) => $q->where('ativo', true)
+                    ->orWhereIn('id', $agendamentos->pluck('profissional_id')))
+                ->orderBy('nome')->get(),
             'resumo' => $resumo,
             'fechado' => in_array($dia->dayOfWeek, config('barbearia.dias_fechados'), true),
         ]);

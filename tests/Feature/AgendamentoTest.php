@@ -229,4 +229,52 @@ class AgendamentoTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->assertSame('32.00', Servico::where('nome', 'Navalhado')->first()->preco);
     }
+
+    public function test_reabrir_cancelado_nao_bate_com_quem_ocupou_o_horario(): void
+    {
+        $this->actingAs($this->dono)->post(route('agendamentos.store'), $this->dados());
+        $primeiro = Agendamento::first();
+        $this->actingAs($this->dono)
+            ->post(route('agendamentos.status', $primeiro), ['status' => 'cancelado']);
+        // Outro cliente pega o horário liberado
+        $this->actingAs($this->dono)->post(route('agendamentos.store'), $this->dados());
+
+        $this->actingAs($this->dono)
+            ->post(route('agendamentos.status', $primeiro), ['status' => 'agendado'])
+            ->assertSessionHas('erro');
+
+        $this->assertSame('cancelado', $primeiro->fresh()->status);
+        $this->assertSame(1, Agendamento::where('status', 'agendado')->count());
+    }
+
+    public function test_profissional_ou_servico_desativado_nao_recebe_agendamento(): void
+    {
+        $this->rafael->update(['ativo' => false]);
+        $this->actingAs($this->dono)
+            ->post(route('agendamentos.store'), $this->dados())
+            ->assertSessionHasErrors('profissional_id');
+
+        $this->rafael->update(['ativo' => true]);
+        $this->corte->update(['ativo' => false]);
+        $this->actingAs($this->dono)
+            ->post(route('agendamentos.store'), $this->dados())
+            ->assertSessionHasErrors('servico_id');
+
+        $this->assertSame(0, Agendamento::count());
+    }
+
+    public function test_agenda_com_data_errada_na_url_mostra_hoje(): void
+    {
+        $this->actingAs($this->dono)->get(route('agenda', ['data' => 'lixo']))->assertOk();
+        $this->actingAs($this->dono)->get(route('agenda', ['data' => '2026-02-30']))->assertOk();
+        $this->actingAs($this->dono)->get(route('agendamentos.create', ['data' => 'lixo']))->assertOk();
+    }
+
+    public function test_preco_com_tres_casas_e_recusado(): void
+    {
+        $this->actingAs($this->dono)->post(route('servicos.store'), [
+            'nome' => 'Teste', 'duracao_minutos' => 30, 'preco' => '35,005',
+        ])->assertSessionHasErrors('preco');
+        $this->assertDatabaseMissing('servicos', ['nome' => 'Teste']);
+    }
 }
