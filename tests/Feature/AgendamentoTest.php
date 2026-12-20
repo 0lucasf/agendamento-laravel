@@ -16,10 +16,15 @@ class AgendamentoTest extends TestCase
     use RefreshDatabase;
 
     private User $dono;
+
     private Profissional $rafael;
+
     private Profissional $diego;
+
     private Servico $corte;      // 40 min
+
     private Servico $corteBarba; // 60 min
+
     private Cliente $cliente;
 
     protected function setUp(): void

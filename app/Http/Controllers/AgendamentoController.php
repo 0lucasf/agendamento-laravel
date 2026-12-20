@@ -94,8 +94,8 @@ class AgendamentoController extends Controller
 
         return redirect()
             ->route('agenda', ['data' => $agendamento->inicio->format('Y-m-d')])
-            ->with('sucesso', 'Agendamento marcado: ' . $agendamento->cliente->nome
-                . ' às ' . $agendamento->inicio->format('H:i') . '.');
+            ->with('sucesso', 'Agendamento marcado: '.$agendamento->cliente->nome
+                .' às '.$agendamento->inicio->format('H:i').'.');
     }
 
     public function mudarStatus(Request $request, Agendamento $agendamento)

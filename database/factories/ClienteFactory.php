@@ -10,7 +10,7 @@ class ClienteFactory extends Factory
     {
         return [
             'nome' => fake()->name(),
-            'telefone' => '(87) 9' . fake()->numerify('####-####'),
+            'telefone' => '(87) 9'.fake()->numerify('####-####'),
         ];
     }
 }

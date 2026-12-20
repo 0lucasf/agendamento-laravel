@@ -70,7 +70,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($exemplos as [$dia, $hora, $c, $p, $s, $status]) {
-            $inicio = Carbon::parse($dia->format('Y-m-d') . ' ' . $hora);
+            $inicio = Carbon::parse($dia->format('Y-m-d').' '.$hora);
             // Se o horário de hoje já passou e estava como agendado, marca
             // como concluído para a agenda de exemplo fazer sentido.
             if ($status === 'agendado' && $inicio->isPast()) {
