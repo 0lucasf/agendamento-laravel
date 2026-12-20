@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    # Baseline gerada em 2026-12-20 com 16 erros preexistentes no nível 5
+    # (inferência de propriedades/casts dos models e tipos nos testes).
+    # Erro novo fora da baseline reprova o CI; a meta é zerar a baseline
+    # corrigindo os tipos no código, não regenerá-la para esconder erro.
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - tests

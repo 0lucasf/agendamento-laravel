@@ -1,0 +1,103 @@
+name: CI
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Dois jobs em paralelo: testes e qualidade falham de forma independente,
+# então um problema de formatação não esconde o resultado dos testes
+# (e vice-versa). O cache de vendor/composer evita repetir o download.
+jobs:
+  tests:
+    name: Testes (PHPUnit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: dom, xml, mbstring, curl, sqlite3, pdo_sqlite, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache do Composer e do vendor
+        uses: actions/cache@v4
+        with:
+          path: |
+            vendor
+            ~/.cache/composer/files
+          key: ${{ runner.os }}-php8.3-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php8.3-composer-
+
+      - name: Preparar .env de CI
+        run: cp .env.example .env
+
+      - name: Instalar dependências
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Gerar chave da aplicação e banco SQLite
+        run: |
+          php artisan key:generate
+          touch database/database.sqlite
+
+      - name: Rodar testes
+        run: php artisan test
+
+  quality:
+    name: Qualidade (Pint, PHPStan, Composer Audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: dom, xml, mbstring, curl, sqlite3, pdo_sqlite, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache do Composer e do vendor
+        uses: actions/cache@v4
+        with:
+          path: |
+            vendor
+            ~/.cache/composer/files
+          key: ${{ runner.os }}-php8.3-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php8.3-composer-
+
+      - name: Preparar .env de CI
+        run: cp .env.example .env
+
+      - name: Instalar dependências
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Gerar chave da aplicação
+        run: php artisan key:generate
+
+      - name: Laravel Pint (verificação)
+        run: vendor/bin/pint --test
+
+      - name: PHPStan / Larastan (nível 5)
+        run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Composer Audit
+        run: composer audit --locked
