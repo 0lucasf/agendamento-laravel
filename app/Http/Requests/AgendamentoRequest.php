@@ -44,7 +44,7 @@ class AgendamentoRequest extends FormRequest
 
     public function inicio(): Carbon
     {
-        return Carbon::createFromFormat('Y-m-d H:i', $this->input('data') . ' ' . $this->input('hora'));
+        return Carbon::createFromFormat('Y-m-d H:i', $this->input('data').' '.$this->input('hora'));
     }
 
     public function fim(): Carbon

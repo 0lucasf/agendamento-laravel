@@ -34,6 +34,6 @@ class Servico extends Model
 
     public function precoFormatado(): string
     {
-        return 'R$ ' . number_format((float) $this->preco, 2, ',', '.');
+        return 'R$ '.number_format((float) $this->preco, 2, ',', '.');
     }
 }

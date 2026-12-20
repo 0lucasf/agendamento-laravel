@@ -14,7 +14,7 @@ class ClienteController extends Controller
         $clientes = Cliente::query()
             ->when($busca !== '', function ($q) use ($busca) {
                 // % e _ da busca são texto, não curinga.
-                $termo = '%' . addcslashes($busca, '%_\\') . '%';
+                $termo = '%'.addcslashes($busca, '%_\\').'%';
                 $q->where(fn ($q) => $q->where('nome', 'like', $termo)
                     ->orWhere('telefone', 'like', $termo));
             })
