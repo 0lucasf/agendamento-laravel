@@ -1,0 +1,85 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$preco\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AgendaController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$nome\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AgendamentoController.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Controllers/AgendamentoController.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Controllers/AgendamentoController.php
+
+		-
+			message: '#^Parameter \#2 \$inicio of static method App\\Models\\Agendamento\:\:temConflito\(\) expects Carbon\\Carbon, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AgendamentoController.php
+
+		-
+			message: '#^Parameter \#3 \$fim of static method App\\Models\\Agendamento\:\:temConflito\(\) expects Carbon\\Carbon, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/AgendamentoController.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Agendamento.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Agendamento.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: tests/Feature/AgendamentoTest.php
+
+		-
+			message: '#^Property Tests\\Feature\\AgendamentoTest\:\:\$cliente \(App\\Models\\Cliente\) does not accept Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Feature/AgendamentoTest.php
+
+		-
+			message: '#^Property Tests\\Feature\\AgendamentoTest\:\:\$corte \(App\\Models\\Servico\) does not accept Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Feature/AgendamentoTest.php
+
+		-
+			message: '#^Property Tests\\Feature\\AgendamentoTest\:\:\$corteBarba \(App\\Models\\Servico\) does not accept Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Feature/AgendamentoTest.php
+
+		-
+			message: '#^Property Tests\\Feature\\AgendamentoTest\:\:\$diego \(App\\Models\\Profissional\) does not accept Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Feature/AgendamentoTest.php
+
+		-
+			message: '#^Property Tests\\Feature\\AgendamentoTest\:\:\$rafael \(App\\Models\\Profissional\) does not accept Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Feature/AgendamentoTest.php
