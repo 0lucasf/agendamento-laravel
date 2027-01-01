@@ -38,10 +38,20 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
+            // Escrita simultânea espera a trava do SQLite liberar (até
+            // 5s) em vez de falhar com "database is locked" — sem isto,
+            // cadastros/agendamentos simultâneos derrubavam pedidos com
+            // 500 (throttle/sessão também gravam neste banco).
+            'busy_timeout' => 5000,
+            // WAL: leitores não bloqueiam o escritor (sessão, cache do
+            // throttle e fila gravam no mesmo arquivo SQLite).
+            'journal_mode' => 'WAL',
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // IMMEDIATE pega a trava de escrita no início da transação:
+            // com DEFERRED, dois pedidos simultâneos leem juntos e um
+            // deles morre com "database is locked" ao tentar gravar,
+            // mesmo com busy_timeout.
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [

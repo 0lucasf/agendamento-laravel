@@ -14,6 +14,11 @@ class AuthController extends Controller
 
     public function entrar(Request $request)
     {
+        // Caixa do e-mail não pode impedir o login do dono.
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => mb_strtolower(trim($request->input('email')))]);
+        }
+
         $dados = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],

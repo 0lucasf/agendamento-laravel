@@ -48,10 +48,15 @@ class ServicoController extends Controller
     private function validar(Request $request): array
     {
         // Aceita preço do jeito que a pessoa digita: 35, 35,00 ou 35.00.
-        // Com vírgula, o ponto é milhar (1.234,56); sem vírgula, é decimal.
+        // Com vírgula, o ponto é milhar e só vale em grupos de três
+        // (1.234,56 sim; 1.2.3,45 e 12.34,56 são erro de digitação e
+        // caem na validação em vez de virar outro valor em silêncio).
+        // Sem vírgula, o ponto é o decimal (35.50).
         $preco = is_string($request->input('preco')) ? trim($request->input('preco')) : '';
         if (str_contains($preco, ',')) {
-            $preco = str_replace(['.', ','], ['', '.'], $preco);
+            $preco = preg_match('/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/', $preco)
+                ? str_replace(['.', ','], ['', '.'], $preco)
+                : 'invalido';
         }
         $request->merge(['preco' => $preco]);
 

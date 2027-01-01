@@ -64,7 +64,8 @@ O horário de funcionamento fica em `config/barbearia.php` (abre, fecha, dias fe
 php artisan test
 ```
 
-São 20 testes de feature (60 asserções) cobrindo as regras principais: conflito de horário, serviço longo bloqueando o horário seguinte, encostar no fim do outro, outro profissional no mesmo horário, passado, domingo, terminar depois do fechamento, cancelar liberando o horário, reabrir sem bater com quem ocupou o horário, profissional/serviço desativado não recebendo agendamento, login e preço com vírgula/ponto (e com três casas sendo recusado).
+São 22 testes de feature (71 asserções) cobrindo as regras principais: conflito de horário, serviço longo bloqueando o horário seguinte, encostar no fim do outro, outro profissional no mesmo horário, passado, domingo, terminar depois do fechamento, cancelar liberando o horário, reabrir sem bater com quem ocupou o horário, profissional/serviço desativado não recebendo agendamento, login, preço com vírgula/ponto (três casas e milhar malformado tipo
+`1.2.3,45` recusados) e busca de cliente sem acento e sem curinga.
 
 Além disso testei na mão, com o servidor rodando e requisições HTTP de verdade (login, marcar, tentar marcar por cima, cancelar, reabrir, buscar cliente, CSRF, concorrência), em 10 rodadas de revisão com focos diferentes.
 

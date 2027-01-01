@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cliente;
+use App\Support\BuscaSemAcento;
 use Illuminate\Http\Request;
 
 class ClienteController extends Controller
@@ -13,10 +14,12 @@ class ClienteController extends Controller
 
         $clientes = Cliente::query()
             ->when($busca !== '', function ($q) use ($busca) {
-                // % e _ da busca são texto, não curinga.
-                $termo = '%'.addcslashes($busca, '%_\\').'%';
-                $q->where(fn ($q) => $q->where('nome', 'like', $termo)
-                    ->orWhere('telefone', 'like', $termo));
+                // Sem diferenciar acento/caixa ("joao" acha "João") e
+                // com %/_ como texto comum, não curinga.
+                [$sqlNome, $termo] = BuscaSemAcento::contem('nome_busca', $busca);
+                [$sqlTelefone] = BuscaSemAcento::contem('telefone', $busca);
+                $q->where(fn ($q) => $q->whereRaw($sqlNome, [$termo])
+                    ->orWhereRaw($sqlTelefone, [$termo]));
             })
             ->withCount('agendamentos')
             ->orderBy('nome')

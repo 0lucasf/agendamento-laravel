@@ -31,6 +31,9 @@ h1 { font-size: 1.45rem; margin: 0 0 4px; }
 .cartao {
     background: #fff; border: 1px solid #e2d9c8; border-radius: 10px;
     padding: 16px; margin-bottom: 16px;
+    /* Tabela larga rola dentro do cartão no celular, sem empurrar a
+       página inteira para o lado. */
+    overflow-x: auto;
 }
 .sucesso {
     background: #e6f4e3; border: 1px solid #9fce97; color: #23551d;
@@ -86,3 +89,10 @@ th { color: #6b6252; font-size: .85rem; text-transform: uppercase; letter-spacin
 .horarios input { margin-right: 5px; }
 .vazio { color: #6b6252; padding: 14px 0; }
 .login-caixa { max-width: 380px; margin: 8vh auto 0; }
+
+@media (max-width: 640px) {
+    th, td { padding: 7px 6px; }
+    table { min-width: 520px; }
+    .resumo .numero { min-width: 130px; flex: 1 1 130px; }
+    .conteudo { padding: 18px 12px 40px; }
+}

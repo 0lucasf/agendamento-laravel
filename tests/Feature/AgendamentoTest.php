@@ -282,4 +282,31 @@ class AgendamentoTest extends TestCase
         ])->assertSessionHasErrors('preco');
         $this->assertDatabaseMissing('servicos', ['nome' => 'Teste']);
     }
+
+    public function test_preco_com_milhar_malformado_e_recusado(): void
+    {
+        // "1.2.3,45" não é milhar de verdade: recusar em vez de gravar 123,45.
+        foreach (['1.2.3,45', '12.34,56'] as $preco) {
+            $this->actingAs($this->dono)->post(route('servicos.store'), [
+                'nome' => 'Malformado', 'duracao_minutos' => 30, 'preco' => $preco,
+            ])->assertSessionHasErrors('preco');
+        }
+        $this->assertDatabaseMissing('servicos', ['nome' => 'Malformado']);
+
+        // Milhar agrupado certo continua aceito.
+        $this->actingAs($this->dono)->post(route('servicos.store'), [
+            'nome' => 'Pacote completo', 'duracao_minutos' => 30, 'preco' => '1.234,56',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('1234.56', Servico::where('nome', 'Pacote completo')->first()->preco);
+    }
+
+    public function test_busca_de_cliente_sem_acento_e_sem_curinga(): void
+    {
+        $this->actingAs($this->dono)->get(route('clientes.index', ['busca' => 'joao']))
+            ->assertOk()->assertSee('João Pedro');
+
+        // "%" é texto comum, não curinga que lista todo mundo.
+        $this->actingAs($this->dono)->get(route('clientes.index', ['busca' => '%']))
+            ->assertOk()->assertDontSee('João Pedro');
+    }
 }
